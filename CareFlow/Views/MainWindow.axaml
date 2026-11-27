@@ -4,9 +4,74 @@
         x:Class="CareFlow.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="900" Height="600">
-  <TextBlock Text="{Binding Title}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center"
-             FontSize="20" />
+        Width="1120" Height="760" MinWidth="850" MinHeight="580">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="22">
+    <Border Grid.Row="0" Padding="18" Margin="0,0,0,14" CornerRadius="10" Background="#142B45">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="HubLink" FontSize="27" FontWeight="Bold" Foreground="White" />
+          <TextBlock Text="Regional logistics data exchange" Foreground="#D0DCE8" />
+        </StackPanel>
+        <Border Grid.Column="1" Padding="12,7" CornerRadius="8" Background="#274765" VerticalAlignment="Center">
+          <TextBlock Text="{Binding BranchCode, StringFormat='Branch {0}'}" Foreground="White" FontWeight="SemiBold" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Padding="14" Margin="0,0,0,14" CornerRadius="10" BorderBrush="#D9E1E8" BorderThickness="1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Text="Shipment status" Margin="0,0,12,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+        <ComboBox Grid.Column="1" Margin="0,0,12,0" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" MinWidth="180" />
+        <Button Grid.Column="2" Margin="0,0,12,0" Content="Refresh shipments" Command="{Binding RefreshShipmentsCommand}" IsEnabled="{Binding IsNotBusy}" Padding="16,9" />
+        <Button Grid.Column="3" Content="Export visible CSV" Click="OnExportClicked" IsEnabled="{Binding IsNotBusy}" Padding="16,9" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="0,0,0,14" ColumnDefinitions="*,*,*,*,*">
+      <Border Padding="13" Margin="0,0,10,0" CornerRadius="9" Background="#F0F5F9"><StackPanel><TextBlock Text="TOTAL" FontSize="11" Foreground="#53677A"/><TextBlock Text="{Binding TotalCount}" FontSize="23" FontWeight="Bold"/></StackPanel></Border>
+      <Border Grid.Column="1" Padding="13" Margin="0,0,10,0" CornerRadius="9" Background="#FFF7E6"><StackPanel><TextBlock Text="PENDING" FontSize="11" Foreground="#806324"/><TextBlock Text="{Binding PendingCount}" FontSize="23" FontWeight="Bold"/></StackPanel></Border>
+      <Border Grid.Column="2" Padding="13" Margin="0,0,10,0" CornerRadius="9" Background="#EAF3FF"><StackPanel><TextBlock Text="IN TRANSIT" FontSize="11" Foreground="#355E89"/><TextBlock Text="{Binding InTransitCount}" FontSize="23" FontWeight="Bold"/></StackPanel></Border>
+      <Border Grid.Column="3" Padding="13" Margin="0,0,10,0" CornerRadius="9" Background="#EAF7EE"><StackPanel><TextBlock Text="DELIVERED" FontSize="11" Foreground="#39734A"/><TextBlock Text="{Binding DeliveredCount}" FontSize="23" FontWeight="Bold"/></StackPanel></Border>
+      <Border Grid.Column="4" Padding="13" CornerRadius="9" Background="#FFF0EF"><StackPanel><TextBlock Text="EXCEPTION" FontSize="11" Foreground="#904A42"/><TextBlock Text="{Binding ExceptionCount}" FontSize="23" FontWeight="Bold"/></StackPanel></Border>
+    </Grid>
+
+    <Border Grid.Row="3" Margin="0,0,0,14" CornerRadius="10" BorderBrush="#D9E1E8" BorderThickness="1" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border Padding="12" Background="#F5F8FA">
+          <Grid ColumnDefinitions="1.1*,1*,1.3*,0.8*,1.25*">
+            <TextBlock Text="TRACKING NUMBER" FontSize="11" FontWeight="Bold" Foreground="#53677A"/>
+            <TextBlock Grid.Column="1" Text="ORIGIN" FontSize="11" FontWeight="Bold" Foreground="#53677A"/>
+            <TextBlock Grid.Column="2" Text="DESTINATION" FontSize="11" FontWeight="Bold" Foreground="#53677A"/>
+            <TextBlock Grid.Column="3" Text="STATUS" FontSize="11" FontWeight="Bold" Foreground="#53677A"/>
+            <TextBlock Grid.Column="4" Text="LAST UPDATED (UTC)" FontSize="11" FontWeight="Bold" Foreground="#53677A"/>
+          </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding VisibleShipments}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Padding="12" BorderBrush="#E8EDF1" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="1.1*,1*,1.3*,0.8*,1.25*">
+                    <TextBlock Text="{Binding TrackingNumber}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Origin}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Destination}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Status}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="4" Text="{Binding LastUpdatedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="4" Padding="12" CornerRadius="8" Background="#F3F6F8">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LastLoadedMessage}" FontSize="12" Foreground="#637487" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>

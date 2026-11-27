@@ -1,11 +1,9 @@
-
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using CareFlow.Data;
+using CareFlow.Services;
 using CareFlow.ViewModels;
 using CareFlow.Views;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,22 +24,12 @@ public partial class App : Application
         {
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile(
-                    "appsettings.json",
-                    optional: false,
-                    reloadOnChange: true)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
                 .Build();
 
-            var connectionString =
-                configuration.GetConnectionString("CareFlowConnection")
-                ?? throw new InvalidOperationException(
-                    "CareFlow database connection string is missing.");
-
             var services = new ServiceCollection();
-
-            services.AddDbContext<CareFlowDbContext>(options =>
-                options.UseNpgsql(connectionString));
-
+            services.AddSingleton<IConfiguration>(configuration);
+            services.AddHttpClient<ShipmentApiService>();
             services.AddTransient<MainWindowViewModel>();
 
             _serviceProvider = services.BuildServiceProvider();
