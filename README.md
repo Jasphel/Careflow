@@ -4,6 +4,11 @@ HubLink is an Avalonia desktop client that retrieves branch shipment data from t
 
 This submission continues the supplied Mancawan-Solon CareFlow repository: the Activity 4 source remains in the project, while the desktop entry screen is now the Activity 5 HubLink client. HubLink does not require the Activity 4 database.
 
+## Members
+
+- MANCAWAN, CLAIRE JASPER
+- SOLON, SHEKINAH MYRRH
+
 ## Requirements
 
 - Windows x64 and .NET 8 SDK
